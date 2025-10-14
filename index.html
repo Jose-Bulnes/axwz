@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Momentos José y Sophia</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f9;
+            color: #1a1a1a;
+            text-align: center;
+        }
+
+        h1 {
+            color: #3f51b5;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .counter-section {
+            background-color: #ffffff;
+            border-radius: 15px;
+            padding: 20px;
+            width: 45%;
+            min-width: 300px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Estilos Específicos de José (AZUL) */
+        #jose-section {
+            border: 4px solid #3f51b5; /* Azul principal */
+        }
+        #jose-section h2 {
+            color: #3f51b5;
+            border-bottom: 2px solid #9fa8da;
+        }
+        #jose-section .counter-display {
+            color: #1a237e;
+        }
+        #jose-section .controls button {
+            background-color: #5c6bc0;
+        }
+        #jose-section .controls button:hover {
+            background-color: #303f9f;
+        }
+        #jose-section .log-table-container {
+            border: 1px solid #7986cb;
+        }
+        #jose-section .log-table th {
+            background-color: #7986cb;
+        }
+        #jose-section .log-table tr:nth-child(even) {
+            background-color: #e8eaf6;
+        }
+
+
+        /* Estilos Específicos de Sophia (ROSA) */
+        #sophia-section {
+            border: 4px solid #ec407a; /* Rosa principal */
+        }
+        #sophia-section h2 {
+            color: #ec407a;
+            border-bottom: 2px solid #f48fb1;
+        }
+        #sophia-section .counter-display {
+            color: #880e4f;
+        }
+        #sophia-section .controls button {
+            background-color: #f48fb1;
+        }
+        #sophia-section .controls button:hover {
+            background-color: #d81b60;
+        }
+        #sophia-section .log-table-container {
+            border: 1px solid #f06292;
+        }
+        #sophia-section .log-table th {
+            background-color: #f48fb1;
+        }
+        #sophia-section .log-table tr:nth-child(even) {
+            background-color: #fde8ed;
+        }
+
+        h2 {
+            margin-top: 0;
+            padding-bottom: 10px;
+        }
+
+        .counter-display {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .controls button {
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+        }
+
+        .log-table-container {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 8px;
+        }
+        
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .log-table th, .log-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .log-table th {
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Momentos José y Sophia</h1>
+
+    <div class="container">
+        
+        <div id="jose-section" class="counter-section">
+            <h2>José</h2>
+            <div id="jose-count" class="counter-display">4</div>
+            <div class="controls">
+                <button onclick="actualizarContador('jose', 1)">Aumentar (+) ❤️</button>
+                <button onclick="actualizarContador('jose', -1)">Disminuir (-) 💔</button>
+            </div>
+            <h3>Registro de Cambios</h3>
+            <div class="log-table-container">
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th>Acción</th>
+                            <th>Fecha y Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jose-log"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="sophia-section" class="counter-section">
+            <h2>Sophia</h2>
+            <div id="sophia-count" class="counter-display">4</div>
+            <div class="controls">
+                <button onclick="actualizarContador('sophia', 1)">Aumentar (+) ❤️</button>
+                <button onclick="actualizarContador('sophia', -1)">Disminuir (-) 💔</button>
+            </div>
+            <h3>Registro de Cambios</h3>
+            <div class="log-table-container">
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th>Acción</th>
+                            <th>Fecha y Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sophia-log"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const VALOR_MINIMO = 4;
+        const LLAVE_CONTEO_JOSE = 'conteoJose';
+        const LLAVE_REGISTRO_JOSE = 'registroJose';
+        const LLAVE_CONTEO_SOPHIA = 'conteoSophia';
+        const LLAVE_REGISTRO_SOPHIA = 'registroSophia';
+
+        let estado = {
+            conteoJose: parseInt(localStorage.getItem(LLAVE_CONTEO_JOSE)) || VALOR_MINIMO,
+            registroJose: JSON.parse(localStorage.getItem(LLAVE_REGISTRO_JOSE)) || [],
+            conteoSophia: parseInt(localStorage.getItem(LLAVE_CONTEO_SOPHIA)) || VALOR_MINIMO,
+            registroSophia: JSON.parse(localStorage.getItem(LLAVE_REGISTRO_SOPHIA)) || [],
+        };
+
+        function guardarEstado() {
+            localStorage.setItem(LLAVE_CONTEO_JOSE, estado.conteoJose);
+            localStorage.setItem(LLAVE_REGISTRO_JOSE, JSON.stringify(estado.registroJose));
+            localStorage.setItem(LLAVE_CONTEO_SOPHIA, estado.conteoSophia);
+            localStorage.setItem(LLAVE_REGISTRO_SOPHIA, JSON.stringify(estado.registroSophia));
+        }
+
+        function renderizarContador(persona) {
+            const displayConteo = document.getElementById(`${persona}-count`);
+            if (persona === 'jose') {
+                displayConteo.textContent = estado.conteoJose;
+            } else if (persona === 'sophia') {
+                displayConteo.textContent = estado.conteoSophia;
+            }
+        }
+
+        function renderizarRegistro(persona) {
+            const cuerpoRegistro = document.getElementById(`${persona}-log`);
+            let registro;
+            if (persona === 'jose') {
+                registro = estado.registroJose;
+            } else if (persona === 'sophia') {
+                registro = estado.registroSophia;
+            }
+            
+            cuerpoRegistro.innerHTML = '';
+            
+            for (let i = registro.length - 1; i >= 0; i--) {
+                const entrada = registro[i];
+                const fila = cuerpoRegistro.insertRow();
+                const celdaAccion = fila.insertCell(0);
+                const celdaFecha = fila.insertCell(1);
+                
+                celdaAccion.textContent = entrada.accion;
+                celdaFecha.textContent = entrada.fecha;
+            }
+        }
+
+        function actualizarContador(persona, cambio) {
+            let conteoActual = persona === 'jose' ? estado.conteoJose : estado.conteoSophia;
+            let registroActual = persona === 'jose' ? estado.registroJose : estado.registroSophia;
+            let nuevoConteo = conteoActual + cambio;
+            const ahora = new Date();
+            const marcaTiempo = ahora.toLocaleDateString() + ' ' + ahora.toLocaleTimeString();
+
+            if (cambio > 0) {
+                if (persona === 'jose') {
+                    estado.conteoJose = nuevoConteo;
+                    estado.registroJose.push({ accion: 'Aumentado (❤️)', fecha: marcaTiempo });
+                } else {
+                    estado.conteoSophia = nuevoConteo;
+                    estado.registroSophia.push({ accion: 'Aumentado (❤️)', fecha: marcaTiempo });
+                }
+            } else if (cambio < 0) {
+                if (nuevoConteo >= VALOR_MINIMO) {
+                    if (persona === 'jose') {
+                        estado.conteoJose = nuevoConteo;
+                    } else {
+                        estado.conteoSophia = nuevoConteo;
+                    }
+                    
+                    if (registroActual.length > 0) {
+                        registroActual.pop();
+                    }
+                } else {
+                    alert(`El contador de ${persona.charAt(0).toUpperCase() + persona.slice(1)} no puede bajar de ${VALOR_MINIMO}.`);
+                    return;
+                }
+            }
+            
+            renderizarContador(persona);
+            renderizarRegistro(persona);
+            guardarEstado();
+        }
+
+        function iniciar() {
+            renderizarContador('jose');
+            renderizarRegistro('jose');
+            renderizarContador('sophia');
+            renderizarRegistro('sophia');
+        }
+
+        iniciar();
+    </script>
+
+</body>
+</html>
